@@ -7,6 +7,10 @@ python -m pip install -e '.[dev]'
 python -m pytest -q
 ```
 
+For v0.4.1 ownership migrations, follow the
+[pzprst migration contract](V041_PZPRST_MIGRATION.md). Migrated question boards belong
+to Rust; Python translates answer facts.
+
 ## Add a puzzle
 
 1. Check the puzzle's rules and URL tokens against the cspuz revision in

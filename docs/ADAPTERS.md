@@ -3,6 +3,13 @@
 These standard puzz.link puzzles support native pzpr FileIO and pzpr-trace
 state export.
 
+All pzpr inputs use the pinned pzprst board. 71 registered puzzle adapters also
+use that board for FileIO export, including the cell-shading, room-shading and
+cell-loop families listed in the [migration plan](V041_PZPRST_MIGRATION.md).
+Python translates solver facts into player marks; Rust preserves the question.
+All puzzle URLs and clues follow pzprst; cspuz determines the solve result without
+PuzzleKit's former clue and empty-loop prechecks.
+
 | Puzzle | Accepted path tokens | Answer marks |
 | --- | --- | --- |
 | Akari | `lightup`, `akari` | Bulbs and empty cells |
@@ -143,7 +150,13 @@ state export.
 | Yajisan-Sokoban | `yajisoko` | Box movement lines |
 | Yin-Yang | `yinyang` | Black and white circles |
 
-## Inputs and limits
+## Legacy exporter assumptions
+
+All pzpr URLs now enter through Rust pzprst and are passed directly to cspuz.
+The restrictions below describe historical compatibility assumptions and the
+remaining Python exporters; they are **not** import or solve preconditions.
+Backend results and errors are returned without these Python prechecks.
+
 
 - Number City accepts positive clues below 4096 and does not support the
   `t` variant or unknown numbers. The Longest accepts packed border clues.
@@ -282,30 +295,32 @@ Geradeweg's full-loop variant `f` are preserved.
   sizes 4, 6, 9, 16 and 25, with clues from 1 to the board size. For a
   multiple-solution Sudoku, only determined numbers are exported; the
   backend's candidate sets are not player marks.
-- Hashiwokakero requires at least two islands, each with a clue from 1 to 8
-  or `?`. Tapa supports numeric and unknown clue lists but requires a
+- Tapa supports numeric and unknown clue lists but requires a
   nonzero or unknown clue. Nonogram accepts outside clues 1 to 255 and empty
   outside slots; unknown and zero clues are not supported.
 - Shakashaka requires a positive clue or an irregular connected white area
   before any triangles are placed; either forces at least one triangle. The
   `nosquare` variant is not supported. Stostone requires an even number of
   rows and accepts room clues 1 to 4095 and `?`.
-- Masyu, Yajilin, Heyawake, Aqre, LITS and Norinori require at least two
+- Yajilin, Heyawake, Aqre, LITS and Norinori require at least two
   rows and two columns.
 - Ayeheya, Chocona, Shimaguni, Aquapelago, Chained Block, Choco Banana,
   Context, Canal View and Tasquare also require at least two rows and columns.
-- Araf, Fillomino, Square Jam, Hashiwokakero, Shakashaka, Slant, Simple
+- Araf, Fillomino, Square Jam, Shakashaka, Slant, Simple
   Loop, Stostone, Tapa and Yin-Yang require at least two rows and columns.
 - Ayeheya rooms must be rotationally symmetric. Heyawake and Ayeheya
   require a positive room clue or a row or column crossing at least two room
   boundaries; either condition excludes cspuz's all-white solution, which
   pzpr rejects. Chocona, Context and Canal View require a positive clue,
   and Tasquare requires at least one clue, for the same reason.
-- The pinned cspuz loop constraint allows an empty loop. To exclude that
-  case, PuzzleKit requires a positive clue in Slitherlink, a pearl in Masyu
-  and a pair of orthogonally adjacent non-clue cells in Yajilin. Inputs that
-  fail these checks raise `ValueError`. Simple Loop must have at least one
+- Yajilin requires a pair of orthogonally adjacent non-clue cells. Simple Loop must have at least one
   unblocked cell to exclude the empty loop.
 
 See [cspuz integration](CSPUZ_INTEGRATION.md) for the board and export
 semantics.
+
+### Full-loop state limitation
+
+Slitherlink and Masyu `f` rule flags are retained in URLs and native FileIO.
+The current custom pzprjs state importer rejects these variants; compressed
+FileIO can be produced, but importing that state into pzpr-trace is not verified.

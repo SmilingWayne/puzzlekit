@@ -5,7 +5,8 @@ use pyo3::prelude::*;
 /// Solve a supported URL and return the upstream board plus answer status.
 #[pyfunction]
 fn solve_url(py: Python<'_>, url: String) -> PyResult<(String, &'static str)> {
-    let result = py.detach(|| std::panic::catch_unwind(|| decode_and_solve(url.as_bytes())))
+    let result = py
+        .detach(|| std::panic::catch_unwind(|| decode_and_solve(url.as_bytes())))
         .map_err(|_| PyRuntimeError::new_err("cspuz failed while processing the puzzle"))?
         .map_err(PyValueError::new_err)?;
     let status = match result.uniqueness {
@@ -22,9 +23,89 @@ fn supported_puzzles() -> Vec<(String, String)> {
     list_puzzles_for_solve()
 }
 
+/// Opaque question board. Python translates solver answers, never puzzle codecs.
+#[pyclass(frozen)]
+struct PzprBoard {
+    board: pzprst::Board,
+}
+
+#[pymethods]
+impl PzprBoard {
+    #[staticmethod]
+    fn from_url(url: &str) -> PyResult<Self> {
+        // PuzzleKit also accepts the common ?p= wrapper. The pinned pzprst
+        // parser expects the puzzle id immediately after the question mark.
+        let url = url.replacen("?p=", "?", 1);
+        let board = pzprst::Board::from_url(&url, &pzprst::Options::default())
+            .map_err(|e| PyValueError::new_err(e.to_string()))?;
+        Ok(Self { board })
+    }
+
+    #[getter]
+    fn puzzle_type(&self) -> &'static str {
+        self.board.pid()
+    }
+
+    fn to_url(&self) -> PyResult<String> {
+        self.board
+            .to_url()
+            .map_err(|e| PyValueError::new_err(e.to_string()))
+    }
+
+    /// Patches are (group, bx, by, answer_property, value), in pzpr coordinates.
+    /// Apply to a clone so repeated exports cannot accumulate answer marks.
+    #[pyo3(signature = (patches, mark_clues=false))]
+    fn fileio_with_answers(
+        &self,
+        patches: Vec<(String, i32, i32, String, i32)>,
+        mark_clues: bool,
+    ) -> PyResult<String> {
+        let mut board = self.board.clone();
+        if mark_clues {
+            for y in 0..board.rows() {
+                for x in 0..board.cols() {
+                    let cell = board
+                        .obj_mut(pzprst::Group::Cell, 2 * x as i32 + 1, 2 * y as i32 + 1)
+                        .unwrap();
+                    if cell.qnum != -1 {
+                        cell.qsub = 1;
+                    }
+                }
+            }
+        }
+        for (group, bx, by, field, value) in patches {
+            let group = match group.as_str() {
+                "cell" => pzprst::Group::Cell,
+                "border" => pzprst::Group::Border,
+                "cross" => pzprst::Group::Cross,
+                "excell" => pzprst::Group::ExCell,
+                _ => return Err(PyValueError::new_err("invalid answer object group")),
+            };
+            let obj = board
+                .obj_mut(group, bx, by)
+                .ok_or_else(|| PyValueError::new_err("answer coordinate outside board geometry"))?;
+            match field.as_str() {
+                "line" => obj.line = value,
+                "qans" => obj.qans = value,
+                "qsub" => obj.qsub = value,
+                "anum" => obj.anum = value,
+                _ => {
+                    return Err(PyValueError::new_err(
+                        "only answer properties may be patched",
+                    ))
+                }
+            }
+        }
+        board
+            .to_fileio()
+            .map_err(|e| PyValueError::new_err(e.to_string()))
+    }
+}
+
 #[pymodule]
 fn _cspuz(m: &Bound<'_, PyModule>) -> PyResult<()> {
     m.add_function(wrap_pyfunction!(solve_url, m)?)?;
     m.add_function(wrap_pyfunction!(supported_puzzles, m)?)?;
+    m.add_class::<PzprBoard>()?;
     Ok(())
 }

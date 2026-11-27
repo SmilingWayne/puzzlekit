@@ -1,4 +1,4 @@
 """Creek adapter."""
 from puzzlekit._adapters.adapter import Adapter
 
-ADAPTER = Adapter('creek', ('creek',), 'creek')
+ADAPTER = Adapter('creek', ('creek',), 'pzprst')

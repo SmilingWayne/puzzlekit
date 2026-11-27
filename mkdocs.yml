@@ -9,6 +9,7 @@ nav:
   - Adapter compatibility: ADAPTERS.md
   - cspuz integration: CSPUZ_INTEGRATION.md
   - Contributing adapters: CONTRIBUTING.md
+  - v0.4.1 migration: V041_PZPRST_MIGRATION.md
   - Roadmap: ROADMAP.md
   - Releasing: RELEASING.md
 theme:

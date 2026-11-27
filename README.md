@@ -33,7 +33,7 @@ uv pip install puzzlekit  # in any virtual environment
 ```
 
 Requires Python 3.10 or newer. Wheels are published for Linux (x86-64 and
-ARM64, glibc), macOS (Apple silicon and Intel) and Windows (x86-64). One wheel
+ARM64, glibc), macOS (Apple silicon) and Windows (x86-64). One wheel
 per platform serves every supported Python version. On other
 platforms pip builds from source, which needs Rust, a C/C++ compiler, Git and
 network access for the pinned dependencies.
@@ -171,7 +171,8 @@ python -m pytest -q
 
 Building needs Rust, a C/C++ compiler and Git. The [contributor guide](https://github.com/SmilingWayne/puzzlekit/blob/main/docs/CONTRIBUTING.md)
 covers adding a puzzle, and [cspuz integration](https://github.com/SmilingWayne/puzzlekit/blob/main/docs/CSPUZ_INTEGRATION.md)
-describes the backend bridge. [Releasing](https://github.com/SmilingWayne/puzzlekit/blob/main/docs/RELEASING.md) lists the release checklist.
+describes the backend bridge. The [v0.4.1 migration plan](docs/V041_PZPRST_MIGRATION.md)
+records the unified Rust input chain and the remaining exporter migration. [Releasing](https://github.com/SmilingWayne/puzzlekit/blob/main/docs/RELEASING.md) lists the release checklist.
 
 ## License
 

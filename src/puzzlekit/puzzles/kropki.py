@@ -1,4 +1,4 @@
 """Kropki adapter."""
-from puzzlekit._adapters.kropki import KropkiAdapter
+from puzzlekit._adapters.adapter import Adapter
 
-ADAPTER = KropkiAdapter('kropki', ('kropki',), 'kropki')
+ADAPTER = Adapter('kropki', ('kropki',), 'pzprst')

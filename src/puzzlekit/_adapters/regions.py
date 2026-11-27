@@ -83,49 +83,6 @@ def room_data(p):
     return border, grid, values
 
 
-def check_backend_clues(p):
-    _, grid, values = room_data(p)
-    if any(isinstance(v, int) and v >= 4096 for v in values):
-        raise ValueError('cspuz room clues must be 0–4095 or ?')
-    if p.puzzle_type == 'tetroctb' and any(v == '?' for v in values):
-        raise ValueError('cspuz Tetro Chain-CTB does not support unknown clues')
-    if p.puzzle_type in {'bramble', 'tetroctb'} and not any(isinstance(v, int) and v > 0 for v in values):
-        raise ValueError('a positive clue is required to exclude empty shading')
-    if p.puzzle_type == 'invlitso' and all(sum(v == room for line in grid for v in line) <= 4 for room in set(v for line in grid for v in line)):
-        raise ValueError('Inverse LITSO requires a room with more than four cells to exclude empty shading')
-    if p.puzzle_type == 'akichi':
-        if any(v == '?' for v in values):
-            raise ValueError('cspuz Akichiwake does not support unknown room clues')
-        lines = grid + [list(column) for column in zip(*grid)]
-        if not any(v == 0 for v in values) and not any(sum(a != b for a, b in zip(line, line[1:])) >= 2 for line in lines):
-            raise ValueError('cspuz may count an empty shading in Akichiwake')
-    if p.puzzle_type == 'shimaguni' and 0 in values:
-        raise ValueError('cspuz Shimaguni treats a zero clue as unknown')
-    if p.puzzle_type == 'stostone' and (p.rows % 2 or 0 in values):
-        raise ValueError('cspuz Stostone requires an even height and nonzero clues')
-    if p.puzzle_type == 'chocona' and not any(isinstance(v, int) and v > 0 for v in values):
-        raise ValueError('cspuz Chocona requires a positive clue to ensure shaded cells')
-    if p.puzzle_type in {'heyawake', 'ayeheya'}:
-        lines = grid + [list(column) for column in zip(*grid)]
-        crosses_two_borders = any(
-            sum(a != b for a, b in zip(line, line[1:])) >= 2 for line in lines
-        )
-        if not crosses_two_borders and not any(isinstance(v, int) and v > 0 for v in values):
-            raise ValueError('cspuz may count an empty shading in Heyawake or Ayeheya')
-    if p.puzzle_type == 'ayeheya':
-        rooms = {}
-        for r, line in enumerate(grid):
-            for c, room in enumerate(line):
-                rooms.setdefault(room, set()).add((r, c))
-        for cells in rooms.values():
-            top = min(r for r, _ in cells)
-            bottom = max(r for r, _ in cells)
-            left = min(c for _, c in cells)
-            right = max(c for _, c in cells)
-            if any((top + bottom - r, left + right - c) not in cells for r, c in cells):
-                raise ValueError('cspuz Ayeheya requires rotationally symmetric rooms')
-
-
 def encode_regions(p):
     border, grid, values = room_data(p)
     body = BorderCodec().encode(border, p.rows, p.cols)
@@ -136,11 +93,6 @@ def encode_regions(p):
     end = '/' if body.endswith('.') else ''
     flag = 'x/' if p.puzzle_type == 'akichi' and p.rule_flag == 'x' else ''
     return f'https://puzz.link/p?{p.puzzle_type}/{flag}{p.cols}/{p.rows}/{body}{end}'
-
-
-def clues(p):
-    return [[p.cells.get((r, c))
-             for c in range(p.cols)] for r in range(p.rows)]
 
 
 def answer(p, board, status):
@@ -155,22 +107,3 @@ def answer(p, board, status):
             raise RuntimeError('unexpected room shading answer')
         result[y // 2][x // 2] = 'black' if kind == 'block' else 'white'
     return result
-
-
-def fileio(p, answer_grid):
-    def row(values): return ' '.join(str(x) for x in values) + ' \n'
-    border, _, _ = room_data(p)
-    h, w = p.rows, p.cols
-    n = h * (w - 1)
-    version = '' if p.puzzle_type == 'disco' else '.1'
-    out = [f'pzprv3{version}\n{p.puzzle_type}\n{h}\n{w}\n']
-    if p.puzzle_type == 'akichi' and p.rule_flag == 'x':
-        out.append('x\n')
-    out.extend(row([int(r * (w - 1) + c in border) for c in range(w - 1)]) for r in range(h))
-    out.extend(row([int(n + r * w + c in border) for c in range(w)]) for r in range(h - 1))
-    if p.puzzle_type in NUMBERED:
-        for line in clues(p):
-            out.append(row(['.' if x is None else '-' if x in ('?', ' ') else x for x in line]))
-    for line in answer_grid:
-        out.append(row(['#' if x == 'black' else '+' if x == 'white' else '.' for x in line]))
-    return ''.join(out)

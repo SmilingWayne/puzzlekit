@@ -2,9 +2,19 @@
 
 `solve_url()` is an alias for `solve()`. The Python extension in
 `rust/src/lib.rs` calls the pinned `cspuz_solver_backend::decode_and_solve`.
-Registered adapters normalize puzzle links before solving. Other inputs
-follow upstream dispatch, which includes puzz.link, Kudamono and specially
-prefixed Penpa inputs. `supported_puzzles()` reports the upstream solve list.
+All pzpr URL inputs are imported by the pinned pzprst board, independently of
+adapter registration or cspuz support. Python does not call per-puzzle parsers
+before solving. cspuz receives the canonical URL; only after a URL error is the
+original body tried once with the canonical puzzle token. Solver errors propagate.
+Other input formats follow upstream dispatch. `supported_puzzles()` reports the
+upstream solve list, not an import allowlist.
+
+71 registered puzzle adapters also export through the opaque Rust `PzprBoard`:
+Python translates answer facts into player marks, and pzprst writes FileIO.
+For shading puzzles whose clue cells are necessarily white but omitted by cspuz,
+Rust marks those cells on its cloned board before applying the solver facts. Other registered exporters temporarily use their old Python question
+readers only when exporting, after solving. See the
+[v0.4.1 migration plan](V041_PZPRST_MIGRATION.md).
 Verified FileIO and state coverage is listed in [adapter compatibility](ADAPTERS.md).
 
 `PuzzleResult.board` retains cspuz's rendering data and `board_json` exposes

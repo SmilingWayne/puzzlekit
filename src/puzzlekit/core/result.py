@@ -29,7 +29,12 @@ class PuzzleResult:
             raise ValueError('cannot export an answer when its existence is unknown or false')
         if self._adapter is None:
             raise ValueError('pzpr output is not supported for this puzzle')
-        return self._adapter.fileio(self._puzzle, self.board, self.status)
+        puzzle = self._puzzle
+        if self._adapter.family != 'pzprst':
+            # Transitional exporters still interpret question data in Python.
+            # They run only on export, never on the import/solve path.
+            puzzle, _, _ = self._adapter.parse(self.source)
+        return self._adapter.fileio(puzzle, self.board, self.status)
 
     def to_state(self) -> str:
         """Return a compressed pzpr-trace FileIO state."""

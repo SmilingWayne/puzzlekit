@@ -13,8 +13,8 @@ sdist but never publish.
 
 ## Before tagging
 
-1. Set `version` in `pyproject.toml` to the release (for example `0.4.0`, not
-   `0.4.0.dev0`). Keep `rust/Cargo.toml` in step.
+1. Set `version` in `pyproject.toml` to the release (for example `0.4.1`, not
+   `0.4.1.dev0`). Keep `rust/Cargo.toml` in step.
 2. Refresh the puzzle table if adapters or data changed:
    ```sh
    python scripts/puzzle_table.py collect          # needs sibling pzprjs and puzzlekit-dataset
@@ -24,14 +24,14 @@ sdist but never publish.
    (`PUZZLEKIT_PZPRJS`), so the state checks are not skipped.
 4. Open a pull request to `main`. Wait for **PR CI** and for the wheel matrix
    in **Build wheels and publish**. It builds one `abi3` wheel per platform
-   (five in total) on Python 3.10, runs the tests in the build environment,
+   (four in total) on Python 3.10, runs the tests in the build environment,
    then installs each wheel on Python 3.10, 3.12 and 3.14 and runs them again.
 
 ## Publish
 
 ```sh
-git tag v0.4.0
-git push origin v0.4.0
+git tag v0.4.1
+git push origin v0.4.1
 ```
 
 The workflow refuses to publish when the tag differs from the version in
@@ -45,7 +45,7 @@ new version number.
 
 1. Check an install from PyPI in a clean environment:
    ```sh
-   uv venv && uv pip install puzzlekit==0.4.0
+   uv venv && uv pip install puzzlekit==0.4.1
    .venv/bin/python -c "import puzzlekit; print(puzzlekit.solve('https://puzz.link/p?nurikabe/2/2/1i').status)"
    ```
 2. Create a GitHub release for the tag.
@@ -58,3 +58,7 @@ The `pzpr-state` CI job builds a pinned revision of
 [pzprjs-trace](https://github.com/SmilingWayne/pzprjs-trace)
 (`PZPRJS_REF` in `ci_pr.yml`). Move the pin only after the state tests pass
 against the new revision.
+
+Intel Mac wheels are excluded starting with v0.4.1. The wheel matrix retains
+Linux x86_64/ARM64, Windows x86_64 and Apple silicon macOS; source distributions
+remain available. See [the migration plan](V041_PZPRST_MIGRATION.md).

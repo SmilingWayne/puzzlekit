@@ -221,7 +221,7 @@ def fileio(instance, answers):
         answer_rows.append(row(marks))
         combined_rows.append(row(combined))
     header = f"pzprv3\n{pid}\n{height}\n{width}\n"
-    combined = {'nurikabe', 'aquapelago', 'chainedb', 'tasquare', 'archipelago'}
+    combined = {'aquapelago', 'chainedb', 'tasquare', 'archipelago'}
     return header + "".join(combined_rows if pid in combined else clue_rows + answer_rows)
 
 

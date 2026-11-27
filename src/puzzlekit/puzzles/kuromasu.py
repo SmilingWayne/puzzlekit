@@ -1,4 +1,4 @@
 """Kuromasu adapter."""
 from puzzlekit._adapters.adapter import Adapter
 
-ADAPTER = Adapter('kurodoko', ('kurodoko',), 'shading')
+ADAPTER = Adapter('kurodoko', ('kurodoko',), 'pzprst')
