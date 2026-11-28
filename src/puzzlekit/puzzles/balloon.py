@@ -1,4 +1,4 @@
-"""Balloon Box adapter."""
+"""balloon adapter."""
 from puzzlekit._adapters.adapter import Adapter
 
-ADAPTER = Adapter('balloon', ('balloon',), 'balloon')
+ADAPTER = Adapter('balloon', ('balloon',), 'pzprst')

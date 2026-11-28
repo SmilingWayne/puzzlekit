@@ -1,4 +1,4 @@
-"""Kakuro adapter."""
-from puzzlekit._adapters.kakuro import KakuroAdapter
+"""kakuro adapter."""
+from puzzlekit._adapters.adapter import Adapter
 
-ADAPTER = KakuroAdapter('kakuro', ('kakuro',), 'kakuro')
+ADAPTER = Adapter('kakuro', ('kakuro',), 'pzprst')

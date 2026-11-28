@@ -1,4 +1,4 @@
 """doppelblock adapter."""
-from puzzlekit._adapters.outside_numbers import OutsideNumberAdapter
+from puzzlekit._adapters.adapter import Adapter
 
-ADAPTER = OutsideNumberAdapter("doppelblock", ("doppelblock",), "outside_numbers")
+ADAPTER = Adapter('doppelblock', ('doppelblock',), 'pzprst')

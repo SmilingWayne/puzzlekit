@@ -1,4 +1,4 @@
 """waterwalk adapter."""
-from puzzlekit._adapters.walks import WalkAdapter
+from puzzlekit._adapters.adapter import Adapter
 
-ADAPTER = WalkAdapter('waterwalk', ('waterwalk',), 'waterwalk')
+ADAPTER = Adapter('waterwalk', ('waterwalk',), 'pzprst')

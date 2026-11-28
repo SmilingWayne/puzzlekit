@@ -1,4 +1,4 @@
-"""Statue Park adapter."""
+"""statuepark adapter."""
 from puzzlekit._adapters.adapter import Adapter
 
-ADAPTER = Adapter('statuepark', ('statuepark',), 'statuepark')
+ADAPTER = Adapter('statuepark', ('statuepark',), 'pzprst')

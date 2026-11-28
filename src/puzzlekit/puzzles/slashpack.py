@@ -1,4 +1,4 @@
-"""Slash Pack adapter."""
+"""slashpack adapter."""
 from puzzlekit._adapters.adapter import Adapter
 
-ADAPTER = Adapter('slashpack', ('slashpack',), 'slashpack')
+ADAPTER = Adapter('slashpack', ('slashpack',), 'pzprst')

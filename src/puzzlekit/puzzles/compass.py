@@ -1,4 +1,4 @@
-"""Compass adapter."""
+"""compass adapter."""
 from puzzlekit._adapters.adapter import Adapter
 
-ADAPTER = Adapter('compass', ('compass',), 'compass')
+ADAPTER = Adapter('compass', ('compass',), 'pzprst')

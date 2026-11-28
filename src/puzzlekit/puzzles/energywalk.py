@@ -1,4 +1,4 @@
 """energywalk adapter."""
-from puzzlekit._adapters.walks import WalkAdapter
+from puzzlekit._adapters.adapter import Adapter
 
-ADAPTER = WalkAdapter('energywalk', ('energywalk',), 'energywalk')
+ADAPTER = Adapter('energywalk', ('energywalk',), 'pzprst')

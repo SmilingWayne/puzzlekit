@@ -1,4 +1,4 @@
-"""Roma adapter."""
-from puzzlekit._adapters.number_regions import NumberRegionAdapter
+"""roma adapter."""
+from puzzlekit._adapters.adapter import Adapter
 
-ADAPTER = NumberRegionAdapter('roma', ('roma',), 'number_regions')
+ADAPTER = Adapter('roma', ('roma',), 'pzprst')

@@ -1,4 +1,4 @@
-"""yinyang adapter."""
+"""Yin-Yang adapter."""
 from puzzlekit._adapters.adapter import Adapter
 
-ADAPTER = Adapter('yinyang', ('yinyang',), 'packed')
+ADAPTER = Adapter('yinyang', ('yinyang',), 'pzprst')

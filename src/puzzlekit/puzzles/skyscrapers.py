@@ -1,4 +1,4 @@
 """skyscrapers adapter."""
-from puzzlekit._adapters.outside_numbers import OutsideNumberAdapter
+from puzzlekit._adapters.adapter import Adapter
 
-ADAPTER = OutsideNumberAdapter("skyscrapers", ("skyscrapers",), "outside_numbers")
+ADAPTER = Adapter('skyscrapers', ('skyscrapers',), 'pzprst')

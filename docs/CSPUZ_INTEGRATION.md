@@ -9,11 +9,12 @@ original body tried once with the canonical puzzle token. Solver errors propagat
 Other input formats follow upstream dispatch. `supported_puzzles()` reports the
 upstream solve list, not an import allowlist.
 
-71 registered puzzle adapters also export through the opaque Rust `PzprBoard`:
+All 137 registered puzzle adapters also export through the opaque Rust `PzprBoard`:
 Python translates answer facts into player marks, and pzprst writes FileIO.
 For shading puzzles whose clue cells are necessarily white but omitted by cspuz,
-Rust marks those cells on its cloned board before applying the solver facts. Other registered exporters temporarily use their old Python question
-readers only when exporting, after solving. See the
+Rust marks those cells on its cloned board before applying the solver facts.
+Rust also derives forced borders and polyomino shapes from the original board and
+confirmed solver facts. See the
 [v0.4.1 migration plan](V041_PZPRST_MIGRATION.md).
 Verified FileIO and state coverage is listed in [adapter compatibility](ADAPTERS.md).
 

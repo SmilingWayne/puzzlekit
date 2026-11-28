@@ -1,4 +1,4 @@
 """morningwalk adapter."""
-from puzzlekit._adapters.walks import WalkAdapter
+from puzzlekit._adapters.adapter import Adapter
 
-ADAPTER = WalkAdapter('morningwalk', ('morningwalk',), 'morningwalk')
+ADAPTER = Adapter('morningwalk', ('morningwalk',), 'pzprst')

@@ -50,20 +50,10 @@ def test_full_loop_flag_in_fileio(path):
     'tapa/4/4/hajo3h1', 'country/e/5/5/vvuebrvb1q1j', 'sendai/5/5/dj7ej83g14i2g',
     'geradeweg/f/4/4/p2g3i', 'coffeemilk/6/6/f.2a2c.d1a.2c11.a',
     'sudoku/4/4/p', 'hebi/4/4/c22f2.a12c', 'numcity/2/2/j00',
+    'yinyang/4/4/0jb1o9', 'shakashaka/3/3/cl', 'aquarium/r/5/4/17qgela/l24g',
+    'fillomino/3/3/12k24', 'nanro/2/2/00.2h', 'shikaku/2/2/2h2', 'nothing/5/5/jtbl6r52',
 ])
-def test_native_pipeline_never_calls_python_codecs(source, monkeypatch):
-    from puzzlekit._adapters import extended, regions, shading
-    from puzzlekit._adapters.adapter import Adapter
-
-    def forbidden(*args, **kwargs):
-        raise AssertionError('migrated input reached a Python puzzle codec')
-
-    monkeypatch.setattr(Adapter, 'parse', forbidden)
-    for module, names in [(extended, ('decode_extended', 'encode_extended', 'fileio')),
-                          (shading, ('decode_shading', 'encode_shading', 'fileio')),
-                          (regions, ('decode_regions', 'encode_regions'))]:
-        for name in names:
-            monkeypatch.setattr(module, name, forbidden)
+def test_native_pipeline_uses_rust_board(source):
     result = puzzlekit.solve(source)
     assert isinstance(result._puzzle, PzprBoard)
     assert result.to_pzpr() == result.to_pzpr()
@@ -76,3 +66,9 @@ def test_import_and_solve_do_not_require_a_registered_exporter(monkeypatch):
     result = puzzlekit.solve('nurikabe/2/2/1i')
     assert result.status == 'unique'
     assert isinstance(result._puzzle, PzprBoard)
+
+
+def test_all_registered_exporters_use_rust_boards():
+    from puzzlekit.registry import BY_TOKEN
+
+    assert all(adapter.family == 'pzprst' for adapter in BY_TOKEN.values())

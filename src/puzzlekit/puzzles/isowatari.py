@@ -1,4 +1,4 @@
-"""Isowatari adapter."""
+"""isowatari adapter."""
 from puzzlekit._adapters.adapter import Adapter
 
-ADAPTER = Adapter('isowatari', ('isowatari',), 'isowatari')
+ADAPTER = Adapter('isowatari', ('isowatari',), 'pzprst')
