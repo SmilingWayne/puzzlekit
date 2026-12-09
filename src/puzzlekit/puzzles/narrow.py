@@ -1,4 +1,4 @@
 """narrow adapter."""
 from puzzlekit._adapters.adapter import Adapter
 
-ADAPTER = Adapter('narrow', ('narrow',), 'pzprst')
+ADAPTER = Adapter('narrow', ('narrow',))

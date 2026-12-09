@@ -48,40 +48,37 @@ _ANSWERS['sendai'] = ('border', {'boldWall': ('qans', 1), 'cross': ('qsub', 2)})
 _ANSWERS['starbattle'] = ('cell', {'filledCircle': ('qans', 1), 'dot': ('qsub', 1)})
 _ANSWERS['cave'] = ('cell', {'block': ('qans', 1), 'dot': ('qsub', 1)})
 _ANSWERS['mines'] = ('cell', {'filledCircle': ('qans', 1), 'dot': ('qsub', 1)})
+_ANSWERS['firefly'] = ('border', {'boldWall': ('line', 1), 'cross': ('qsub', 2)})
+_ANSWERS['balloon'] = ('border', {'boldWall': ('qans', 1), 'line': ('line', 1), 'cross': ('balloon_cross', 1)})
+_ANSWERS['snake'] = ('cell', {'block': ('qans', 1), 'dot': ('qsub', 1)})
+_ANSWERS['aquarium'] = ('cell', {'fill': ('qans', 1), 'dot': ('qsub', 1)})
+
+# Some cspuz boards include exterior clues, or place vertices at cell centers.
+_COORDINATE_OFFSETS = {'firefly': 1, 'snake': -2, 'aquarium': -2}
 
 _NUMBER_PUZZLES = frozenset({'bosanowa', 'hebi', 'numcity', 'sudoku', 'kropki',
-                             'putteria', 'ripple', 'japanesesums', 'simplegako', 'sukoro', 'soulmates'})
-
-# These clues are necessarily unshaded but cspuz does not emit a dot for them.
-MARK_CLUES = frozenset({'kurodoko', 'cave', 'nurimisaki', 'kurotto', 'mines',
-                        'canal', 'dominion', 'norinuri', 'cityspace'})
+                             'putteria', 'ripple', 'japanesesums', 'simplegako', 'sukoro', 'soulmates', 'nanro'})
 
 
 def answer_patches(puzzle, board):
-    if puzzle.puzzle_type in ('kakuro', 'skyscrapers', 'doppelblock', 'easyasabc'):
+    pid = puzzle.puzzle_type
+    answers = [item for item in board['data'] if item['color'] == 'green']
+    if pid in ('kakuro', 'skyscrapers', 'doppelblock', 'easyasabc'):
         patches = []
-        for i in board['data']:
-            if i['color'] != 'green':
-                continue
+        for i in answers:
             kind = i['item']
             if isinstance(kind, dict):
-                value = ord(kind['data']) - ord('A') + 1 if puzzle.puzzle_type == 'easyasabc' else int(kind['data'])
+                value = ord(kind['data']) - ord('A') + 1 if pid == 'easyasabc' else int(kind['data'])
                 mark = ('anum', value)
             else:
                 mark = {'block': ('qans', 1), 'dot': ('qsub', 2), 'circle': ('qsub', 1)}[kind]
             patches.append(('cell', i['x'] - 2, i['y'] - 2, *mark))
         return patches
-    if puzzle.puzzle_type == 'firefly':
-        marks = {'boldWall': ('line', 1), 'cross': ('qsub', 2)}
-        return [('border', i['x'] + 1, i['y'] + 1, *marks[i['item']])
-                for i in board['data'] if i['color'] == 'green']
-    if puzzle.puzzle_type in ('keywest', 'tents'):
+    if pid in ('keywest', 'tents'):
         patches = []
-        for i in board['data']:
-            if i['color'] != 'green':
-                continue
+        for i in answers:
             kind = i['item']
-            if puzzle.puzzle_type == 'keywest':
+            if pid == 'keywest':
                 mark = ('cell', 'anum', int(kind['data'])) if isinstance(kind, dict) else {'line': ('border', 'line', 1), 'cross': ('border', 'qsub', 2)}[kind]
                 x, y = i['x'], i['y']
             else:
@@ -91,24 +88,18 @@ def answer_patches(puzzle, board):
                 x, y = i['x'] - 2, i['y'] - 2
             patches.append((mark[0], x, y, *mark[1:]))
         return patches
-    if puzzle.puzzle_type == 'firewalk':
+    if pid == 'firewalk':
         marks = {'line': ('border', 'line', 1), 'cross': ('border', 'qsub', 2),
                  'firewalkCellUl': ('cell', 'qans', 1), 'firewalkCellDr': ('cell', 'qans', 1),
                  'firewalkCellUlDr': ('cell', 'qans', 1), 'firewalkCellUr': ('cell', 'qans', 2),
                  'firewalkCellDl': ('cell', 'qans', 2), 'firewalkCellUrDl': ('cell', 'qans', 2)}
         return [(marks[i['item']][0], i['x'], i['y'], *marks[i['item']][1:])
-                for i in board['data'] if i['color'] == 'green']
-    if puzzle.puzzle_type == 'balloon':
-        marks = {'boldWall': ('qans', 1), 'line': ('line', 1), 'cross': ('balloon_cross', 1)}
-        return [('border', i['x'], i['y'], *marks[i['item']])
-                for i in board['data'] if i['color'] == 'green']
-    if puzzle.puzzle_type == 'pencils':
+                for i in answers]
+    if pid == 'pencils':
         directions = {'pencilDown': (1, 0, 1), 'pencilUp': (2, 0, -1),
                       'pencilRight': (3, 1, 0), 'pencilLeft': (4, -1, 0)}
         patches = []
-        for i in board['data']:
-            if i['color'] != 'green':
-                continue
+        for i in answers:
             kind = i['item']
             x, y = i['x'], i['y']
             if kind in directions:
@@ -118,11 +109,9 @@ def answer_patches(puzzle, board):
                 field, value = {'boldWall': ('qans', 1), 'line': ('line', 1), 'cross': ('qsub', 2)}[kind]
                 patches.append(('border', x, y, field, value))
         return patches
-    if puzzle.puzzle_type == 'shugaku':
+    if pid == 'shugaku':
         cells, pillows, pairs = {}, set(), []
-        for i in board['data']:
-            if i['color'] != 'green':
-                continue
+        for i in answers:
             x, y, kind = i['x'], i['y'], i['item']
             if x % 2 and y % 2:
                 if kind == 'block':
@@ -141,34 +130,24 @@ def answer_patches(puzzle, board):
             elif b in pillows:
                 cells[a], cells[b] = other_a, pillow_b
         return [('cell', x, y, 'qans', value) for (x, y), value in cells.items()]
-    if puzzle.puzzle_type == 'snake':
-        marks = {'block': ('qans', 1), 'dot': ('qsub', 1)}
-        return [('cell', i['x'] - 2, i['y'] - 2, *marks[i['item']])
-                for i in board['data'] if i['color'] == 'green']
-    if puzzle.puzzle_type in ('yajilin', 'yajilin-regions', 'koburin'):
+    if pid in ('yajilin', 'yajilin-regions', 'koburin'):
         marks = {'block': ('cell', 'qans', 1), 'dot': ('cell', 'qsub', 1),
                  'line': ('border', 'line', 1), 'cross': ('border', 'qsub', 2)}
         return [(marks[i['item']][0], i['x'], i['y'], *marks[i['item']][1:])
-                for i in board['data'] if i['color'] == 'green']
-    if puzzle.puzzle_type == 'lapaz':
+                for i in answers]
+    if pid == 'lapaz':
         marks = {'block': ('cell', 'qans', 1), 'dot': ('cell', 'qsub', 1),
                  'boldWall': ('border', 'qans', 1), 'cross': ('border', 'qsub', 1)}
         return [(marks[i['item']][0], i['x'], i['y'], *marks[i['item']][1:])
-                for i in board['data'] if i['color'] == 'green']
-    if puzzle.puzzle_type == 'kurarin':
+                for i in answers]
+    if pid == 'kurarin':
         marks = {'fill': ('cell', 'qans', 1), 'dot': ('cell', 'qsub', 1),
                  'line': ('border', 'line', 1), 'cross': ('border', 'qsub', 2)}
         return [(marks[i['item']][0], i['x'], i['y'], *marks[i['item']][1:])
-                for i in board['data'] if i['color'] == 'green']
-    if puzzle.puzzle_type == 'aquarium':
-        marks = {'fill': ('qans', 1), 'dot': ('qsub', 1)}
-        return [('cell', i['x'] - 2, i['y'] - 2, *marks[i['item']])
-                for i in board['data'] if i['color'] == 'green']
-    if puzzle.puzzle_type == 'fillomino':
+                for i in answers]
+    if pid == 'fillomino':
         patches = []
-        for item in board['data']:
-            if item['color'] != 'green':
-                continue
+        for item in answers:
             kind = item['item']
             if isinstance(kind, dict):
                 patch = ('cell', 'anum', int(kind['data']))
@@ -176,21 +155,20 @@ def answer_patches(puzzle, board):
                 patch = ('border', *{'boldWall': ('qans', 1), 'cross': ('qsub', 1)}[kind])
             patches.append((patch[0], item['x'], item['y'], *patch[1:]))
         return patches
-    if puzzle.puzzle_type in _NUMBER_PUZZLES or puzzle.puzzle_type == 'nanro':
+    if pid in _NUMBER_PUZZLES:
         patches = []
-        for item in board['data']:
-            if item['color'] != 'green':
-                continue
+        for item in answers:
             kind = item['item']
             if isinstance(kind, dict):
                 if kind['kind'] == 'sudokuCandidateSet':
                     continue
                 field, value = 'anum', int(kind['data'])
             else:
-                field, value = {'dot': ('qsub', 2 if puzzle.puzzle_type in ('nanro', 'sukoro', 'soulmates') else 1),
+                field, value = {'dot': ('qsub', 2 if pid in ('nanro', 'sukoro', 'soulmates') else 1),
                                 'block': ('qans', 1)}[kind]
             patches.append(('cell', item['x'], item['y'], field, value))
         return patches
-    group, marks = _ANSWERS[puzzle.puzzle_type]
-    return [(group, item['x'], item['y'], *marks[item['item']])
-            for item in board['data'] if item['color'] == 'green']
+    group, marks = _ANSWERS[pid]
+    offset = _COORDINATE_OFFSETS.get(pid, 0)
+    return [(group, item['x'] + offset, item['y'] + offset, *marks[item['item']])
+            for item in answers]

@@ -1,4 +1,4 @@
 """forestwalk adapter."""
 from puzzlekit._adapters.adapter import Adapter
 
-ADAPTER = Adapter('forestwalk', ('forestwalk',), 'pzprst')
+ADAPTER = Adapter('forestwalk', ('forestwalk',))

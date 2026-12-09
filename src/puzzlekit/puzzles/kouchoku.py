@@ -1,4 +1,4 @@
 """Kouchoku adapter."""
 from puzzlekit._adapters.adapter import Adapter
 
-ADAPTER = Adapter('kouchoku', ('kouchoku',), 'pzprst')
+ADAPTER = Adapter('kouchoku', ('kouchoku',))

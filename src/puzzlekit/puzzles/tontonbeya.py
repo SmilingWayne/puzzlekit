@@ -1,4 +1,4 @@
 """tontonbeya adapter."""
 from puzzlekit._adapters.adapter import Adapter
 
-ADAPTER = Adapter('tontonbeya', ('tontonbeya',), 'pzprst')
+ADAPTER = Adapter('tontonbeya', ('tontonbeya',))

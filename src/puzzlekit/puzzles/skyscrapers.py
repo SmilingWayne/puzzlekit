@@ -1,4 +1,4 @@
 """skyscrapers adapter."""
 from puzzlekit._adapters.adapter import Adapter
 
-ADAPTER = Adapter('skyscrapers', ('skyscrapers',), 'pzprst')
+ADAPTER = Adapter('skyscrapers', ('skyscrapers',))

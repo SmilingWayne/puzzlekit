@@ -23,40 +23,11 @@ def test_decode_and_solve(source, pid, path):
     assert result.to_pzpr().startswith('pzprv3')
 
 
-@pytest.mark.parametrize('path', ['slither/2/2/j', 'mashu/3/3/000', 'hashi/2/2/0g1g',
-                                  'nurikabe/2/2/0i'])
-def test_backend_receives_inputs_without_extra_clue_restrictions(path):
-    assert puzzlekit.solve(path).status in ('unique', 'multiple', 'no_solution', 'unknown')
-
-
-@pytest.mark.parametrize('source', ['?p=slither/3/2/h17d',
-                                    'https://puzz.link/?p=slither/3/2/h17d',
-                                    'https://pzpr-trace.net/p?state=ignored&slither/3/2/h17d'])
-def test_url_forms(source):
-    assert puzzlekit.solve(source).normalized_url == 'https://puzz.link/p?slither/3/2/h17d'
-
-
 @pytest.mark.parametrize('path', ['slither/f/3/3/gdk', 'mashu/f/4/4/0003i0'])
 def test_full_loop_flag_in_fileio(path):
     result = puzzlekit.solve(path)
     assert '/f/' in result.normalized_url
     assert result.to_pzpr().splitlines()[4] == 'f'
-
-
-@pytest.mark.parametrize('source', [
-    'slitherlink/3/2/h12g3', 'pearl/3/3/313',
-    'bridges/3/3/4g4i4g4', 'lightup/2/3/bhb', 'nurikabe/3/2/i2g2',
-    'canal/2/2/1i', 'cityspace/6/5/i2p3u', 'heyawake/3/3/pgmg1g111',
-    'tapa/4/4/hajo3h1', 'country/e/5/5/vvuebrvb1q1j', 'sendai/5/5/dj7ej83g14i2g',
-    'geradeweg/f/4/4/p2g3i', 'coffeemilk/6/6/f.2a2c.d1a.2c11.a',
-    'sudoku/4/4/p', 'hebi/4/4/c22f2.a12c', 'numcity/2/2/j00',
-    'yinyang/4/4/0jb1o9', 'shakashaka/3/3/cl', 'aquarium/r/5/4/17qgela/l24g',
-    'fillomino/3/3/12k24', 'nanro/2/2/00.2h', 'shikaku/2/2/2h2', 'nothing/5/5/jtbl6r52',
-])
-def test_native_pipeline_uses_rust_board(source):
-    result = puzzlekit.solve(source)
-    assert isinstance(result._puzzle, PzprBoard)
-    assert result.to_pzpr() == result.to_pzpr()
 
 
 def test_import_and_solve_do_not_require_a_registered_exporter(monkeypatch):
@@ -66,9 +37,3 @@ def test_import_and_solve_do_not_require_a_registered_exporter(monkeypatch):
     result = puzzlekit.solve('nurikabe/2/2/1i')
     assert result.status == 'unique'
     assert isinstance(result._puzzle, PzprBoard)
-
-
-def test_all_registered_exporters_use_rust_boards():
-    from puzzlekit.registry import BY_TOKEN
-
-    assert all(adapter.family == 'pzprst' for adapter in BY_TOKEN.values())

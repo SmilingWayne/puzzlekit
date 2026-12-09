@@ -15,7 +15,7 @@ For shading puzzles whose clue cells are necessarily white but omitted by cspuz,
 Rust marks those cells on its cloned board before applying the solver facts.
 Rust also derives forced borders and polyomino shapes from the original board and
 confirmed solver facts. See the
-[v0.4.1 migration plan](V041_PZPRST_MIGRATION.md).
+[v0.4.1 architecture contract](V041_PZPRST_MIGRATION.md).
 Verified FileIO and state coverage is listed in [adapter compatibility](ADAPTERS.md).
 
 `PuzzleResult.board` retains cspuz's rendering data and `board_json` exposes

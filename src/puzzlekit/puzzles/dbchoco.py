@@ -1,4 +1,4 @@
 """dbchoco adapter."""
 from puzzlekit._adapters.adapter import Adapter
 
-ADAPTER = Adapter('dbchoco', ('dbchoco',), 'pzprst')
+ADAPTER = Adapter('dbchoco', ('dbchoco',))

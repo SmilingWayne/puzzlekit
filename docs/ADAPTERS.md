@@ -4,7 +4,7 @@ These standard puzz.link puzzles support native pzpr FileIO and pzpr-trace
 state export.
 
 All pzpr inputs use the pinned pzprst board. 137 registered puzzle adapters also
-use that board for FileIO export, covering all registered exporters. See the [migration plan](V041_PZPRST_MIGRATION.md).
+use that board for FileIO export, covering all registered exporters. See the [architecture contract](V041_PZPRST_MIGRATION.md).
 Python translates solver facts into player marks; Rust preserves the question.
 All puzzle URLs and clues follow pzprst; cspuz determines the solve result without
 PuzzleKit's former clue and empty-loop prechecks.

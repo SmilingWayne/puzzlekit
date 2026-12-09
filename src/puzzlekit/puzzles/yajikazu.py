@@ -1,4 +1,4 @@
 """Yajisan-Kazusan adapter."""
 from puzzlekit._adapters.adapter import Adapter
 
-ADAPTER = Adapter('yajikazu', ('yajikazu',), 'pzprst')
+ADAPTER = Adapter('yajikazu', ('yajikazu',))

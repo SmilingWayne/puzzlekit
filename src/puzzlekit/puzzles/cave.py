@@ -1,4 +1,4 @@
 """Cave adapter."""
 from puzzlekit._adapters.adapter import Adapter
 
-ADAPTER = Adapter('cave', ('cave', 'bag'), 'pzprst')
+ADAPTER = Adapter('cave', ('cave', 'bag'))

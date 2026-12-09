@@ -1,4 +1,4 @@
 """firewalk adapter."""
 from puzzlekit._adapters.adapter import Adapter
 
-ADAPTER = Adapter('firewalk', ('firewalk',), 'pzprst')
+ADAPTER = Adapter('firewalk', ('firewalk',))

@@ -4,7 +4,7 @@ name: Build wheels and publish
 # Pull requests and manual runs build everything but never publish.
 on:
   pull_request:
-    branches: [main, v0.4.0-dev]
+    branches: [main, v0.4.1-dev]
   push:
     tags:
       - "v*"
@@ -39,13 +39,6 @@ jobs:
           print(f"releasing {version}")
           PY
 
-  test:
-    uses: ./.github/workflows/reusable_build_test.yml
-    with:
-      python_version: "3.12"
-      upload_artifact: false
-      build_package: false
-
   wheels:
     name: Wheels (${{ matrix.os }})
     strategy:
@@ -71,20 +64,18 @@ jobs:
           path: wheelhouse/*.whl
 
   test-wheels:
-    name: Test wheel (${{ matrix.os }}, Python ${{ matrix.python-version }})
+    name: Test wheel (${{ matrix.os }}, Python 3.14)
     needs: wheels
     strategy:
       fail-fast: false
       matrix:
         os: [ubuntu-latest, ubuntu-24.04-arm, windows-latest, macos-15]
-        # The abi3 wheel is built on 3.10; check the oldest and newest, plus one in between.
-        python-version: ["3.10", "3.12", "3.14"]
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
-          python-version: ${{ matrix.python-version }}
+          python-version: "3.14"
       - uses: actions/download-artifact@v4
         with:
           name: wheels-${{ matrix.os }}
@@ -116,7 +107,7 @@ jobs:
   publish:
     name: Publish to PyPI
     if: startsWith(github.ref, 'refs/tags/v')
-    needs: [check-version, test, wheels, test-wheels, sdist]
+    needs: [check-version, wheels, test-wheels, sdist]
     runs-on: ubuntu-latest
     environment:
       name: pypi

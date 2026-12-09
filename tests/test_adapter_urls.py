@@ -13,6 +13,7 @@ import puzzlekit
     'https://pzplus.tck.mn/p.html?nurikabe/2/2/1i',
     'https://pzpr-trace.net/p?state=ignored&nurikabe/2/2/1i',
     'https://pzpr-trace.net/p?nurikabe/2/2/1i&state=ignored',
+    'https://puzz.link/p?nurikabe/2/2/%31i',
     '?p=nurikabe/2/2/1i', '?nurikabe/2/2/1i', 'nurikabe/2/2/1i',
 ])
 def test_url_forms(url):
@@ -21,12 +22,10 @@ def test_url_forms(url):
     assert result.status == 'unique'
 
 
-
 def test_yajilin_display_flag_is_preserved():
     result = puzzlekit.solve('yajirin/b/3/3/c40e')
     assert '?yajilin/b/3/3/' in result.normalized_url
     assert result.status == 'unique'
-
 
 
 def test_trace_url_carries_fileio_and_normalized_path():
@@ -37,13 +36,11 @@ def test_trace_url_carries_fileio_and_normalized_path():
     assert result.to_trace_url() == f'https://pzpr-trace.net/p?state={state}&cave/5/5/j39k3g4k25j'
 
 
-
 def test_minesweeper_impossible_clue_has_no_solution():
     result = puzzlekit.solve('mines/2/2/4i')
     assert result.status == 'no_solution'
     with pytest.raises(ValueError):
         result.to_state()
-
 
 
 def test_geradeweg_full_loop_without_clues():

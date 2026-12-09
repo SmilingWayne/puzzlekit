@@ -1,4 +1,4 @@
 """easyasabc adapter."""
 from puzzlekit._adapters.adapter import Adapter
 
-ADAPTER = Adapter('easyasabc', ('easyasabc',), 'pzprst')
+ADAPTER = Adapter('easyasabc', ('easyasabc',))

@@ -64,9 +64,6 @@ impl PzprBoard {
                 origin: None,
             })
             .collect();
-        if matches!(board.pid(), "tetrominous" | "pentominous") {
-            polyomino::fill(&mut board);
-        }
         board
             .to_fileio()
             .map_err(|e| PyValueError::new_err(e.to_string()))
@@ -74,13 +71,24 @@ impl PzprBoard {
 
     /// Patches are (group, bx, by, answer_property, value), in pzpr coordinates.
     /// Apply to a clone so repeated exports cannot accumulate answer marks.
-    #[pyo3(signature = (patches, mark_clues=false))]
     fn fileio_with_answers(
         &self,
         patches: Vec<(String, i32, i32, String, i32)>,
-        mark_clues: bool,
     ) -> PyResult<String> {
         let mut board = self.board.clone();
+        // These clues are necessarily unshaded but cspuz omits their dots.
+        let mark_clues = matches!(
+            board.pid(),
+            "kurodoko"
+                | "cave"
+                | "nurimisaki"
+                | "kurotto"
+                | "mines"
+                | "canal"
+                | "dominion"
+                | "norinuri"
+                | "cityspace"
+        );
         let color_clues = matches!(board.pid(), "isowatari" | "statuepark" | "circlesquare");
         if mark_clues || color_clues {
             for y in 0..board.rows() {

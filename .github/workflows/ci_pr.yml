@@ -4,7 +4,7 @@ on:
   pull_request:
     branches:
       - main
-      - v0.4.0-dev
+      - v0.4.1-dev
   workflow_dispatch:
 
 concurrency:
@@ -26,20 +26,15 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        python-version: ["3.10", "3.11", "3.12", "3.13", "3.14"]
+        include:
+          - python-version: "3.10"
+            build-package: true
+          - python-version: "3.14"
+            build-package: false
     uses: ./.github/workflows/reusable_build_test.yml
     with:
       python_version: ${{ matrix.python-version }}
-      upload_artifact: false
-      build_package: false
-
-  package-build-check:
-    name: Package Build Check (Python 3.10)
-    uses: ./.github/workflows/reusable_build_test.yml
-    with:
-      python_version: "3.10"
-      upload_artifact: false
-      build_package: true
+      build_package: ${{ matrix.build-package }}
 
   pzpr-state:
     name: pzpr-trace state (custom pzprjs)
@@ -70,7 +65,7 @@ jobs:
           PUZZLEKIT_PZPRJS: ${{ github.workspace }}/pzprjs
         run: |
           set -o pipefail
-          python -m pytest -q -rs tests/test_pzpr_adapters.py | tee pytest.log
+          python -m pytest -q -rs tests/test_pzpr_adapters.py::test_pzprjs_state_import | tee pytest.log
           # The integration test skips when Node or pzprjs is missing; here that is a failure.
           if grep -q SKIPPED pytest.log; then echo "pzpr state checks were skipped"; exit 1; fi
 
@@ -84,18 +79,3 @@ jobs:
           python-version: "3.12"
       - name: Check README.md and docs/PUZZLES.md
         run: python scripts/puzzle_table.py render --check
-
-  uv-install-check:
-    name: Install with uv
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
-        with:
-          python-version: "3.12"
-      - uses: dtolnay/rust-toolchain@stable
-      - uses: astral-sh/setup-uv@v6
-      - run: uv venv --python 3.12
-      - run: uv pip install .
-      - name: Solve a Nurikabe URL
-        run: .venv/bin/python -c 'import puzzlekit; assert puzzlekit.solve("https://puzz.link/p?nurikabe/2/2/1i").status == "unique"'

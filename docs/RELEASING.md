@@ -25,7 +25,7 @@ sdist but never publish.
 4. Open a pull request to `main`. Wait for **PR CI** and for the wheel matrix
    in **Build wheels and publish**. It builds one `abi3` wheel per platform
    (four in total) on Python 3.10, runs the tests in the build environment,
-   then installs each wheel on Python 3.10, 3.12 and 3.14 and runs them again.
+   then installs each wheel on Python 3.14 and runs them again.
 
 ## Publish
 
@@ -61,4 +61,4 @@ against the new revision.
 
 Intel Mac wheels are excluded starting with v0.4.1. The wheel matrix retains
 Linux x86_64/ARM64, Windows x86_64 and Apple silicon macOS; source distributions
-remain available. See [the migration plan](V041_PZPRST_MIGRATION.md).
+remain available. See [the architecture contract](V041_PZPRST_MIGRATION.md).

@@ -1,4 +1,4 @@
 """cbanana adapter."""
 from puzzlekit._adapters.adapter import Adapter
 
-ADAPTER = Adapter('cbanana', ('cbanana',), 'pzprst')
+ADAPTER = Adapter('cbanana', ('cbanana',))

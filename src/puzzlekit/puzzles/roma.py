@@ -1,4 +1,4 @@
 """roma adapter."""
 from puzzlekit._adapters.adapter import Adapter
 
-ADAPTER = Adapter('roma', ('roma',), 'pzprst')
+ADAPTER = Adapter('roma', ('roma',))
