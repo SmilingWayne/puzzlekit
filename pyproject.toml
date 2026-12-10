@@ -50,7 +50,7 @@ py-limited-api = "cp310"
 [tool.cibuildwheel]
 archs = ["auto64"]
 # One abi3 wheel per platform: built on the oldest supported Python and
-# tested on Python 3.14 by the "Test wheels" job in publish.yml.
+# tested on Python 3.14 in the same platform job in publish.yml.
 build = "cp310-*"
 skip = "*-musllinux_*"
 test-requires = ["pytest"]

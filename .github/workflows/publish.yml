@@ -1,10 +1,8 @@
 name: Build wheels and publish
 
 # Releasing: bump `version` in pyproject.toml, merge, then push a `vX.Y.Z` tag.
-# Pull requests and manual runs build everything but never publish.
+# Manual runs build and test everything without publishing.
 on:
-  pull_request:
-    branches: [main, v0.4.1-dev]
   push:
     tags:
       - "v*"
@@ -18,16 +16,25 @@ permissions:
   contents: read
 
 jobs:
-  check-version:
-    name: Tag matches pyproject version
-    if: startsWith(github.ref, 'refs/tags/v')
+  check-release:
+    name: Check release tag
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Verify the tag commit belongs to main
+        if: startsWith(github.ref, 'refs/tags/v')
+        run: |
+          if ! git merge-base --is-ancestor HEAD origin/main; then
+            echo "Release tags must point to a commit on main."
+            exit 1
+          fi
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
       - name: Compare the tag with pyproject.toml
+        if: startsWith(github.ref, 'refs/tags/v')
         run: |
           python - <<'PY'
           import os, sys, tomllib
@@ -41,6 +48,7 @@ jobs:
 
   wheels:
     name: Wheels (${{ matrix.os }})
+    needs: check-release
     strategy:
       fail-fast: false
       matrix:
@@ -58,28 +66,10 @@ jobs:
         env:
           CIBW_BEFORE_ALL_LINUX: "curl -sSf https://sh.rustup.rs | sh -s -- -y --profile minimal"
           CIBW_ENVIRONMENT_LINUX: 'PATH="$HOME/.cargo/bin:$PATH"'
-      - uses: actions/upload-artifact@v4
-        with:
-          name: wheels-${{ matrix.os }}
-          path: wheelhouse/*.whl
-
-  test-wheels:
-    name: Test wheel (${{ matrix.os }}, Python 3.14)
-    needs: wheels
-    strategy:
-      fail-fast: false
-      matrix:
-        os: [ubuntu-latest, ubuntu-24.04-arm, windows-latest, macos-15]
-    runs-on: ${{ matrix.os }}
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - name: Set up Python 3.14 for wheel installation tests
+        uses: actions/setup-python@v5
         with:
           python-version: "3.14"
-      - uses: actions/download-artifact@v4
-        with:
-          name: wheels-${{ matrix.os }}
-          path: wheelhouse
       - name: Install the wheel only (no source tree on the import path)
         shell: bash
         run: |
@@ -89,8 +79,13 @@ jobs:
       - name: Run the tests against the installed wheel
         shell: bash
         run: python -m pytest -c tests/native-pytest.ini --import-mode=importlib tests -q
+      - uses: actions/upload-artifact@v4
+        with:
+          name: wheels-${{ matrix.os }}
+          path: wheelhouse/*.whl
 
   sdist:
+    needs: check-release
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -106,8 +101,8 @@ jobs:
 
   publish:
     name: Publish to PyPI
-    if: startsWith(github.ref, 'refs/tags/v')
-    needs: [check-version, wheels, test-wheels, sdist]
+    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
+    needs: [check-release, wheels, sdist]
     runs-on: ubuntu-latest
     environment:
       name: pypi

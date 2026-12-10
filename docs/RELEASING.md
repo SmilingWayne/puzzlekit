@@ -1,8 +1,14 @@
 # Releasing
 
 Releases are built and published by `.github/workflows/publish.yml` when a
-`vX.Y.Z` tag is pushed. Pull requests and manual runs build the same wheels and
-sdist but never publish.
+`vX.Y.Z` tag is pushed. The tag must match the package version and point to a
+commit in `main`'s history. Manual runs build and test the same wheels and sdist
+without publishing, even when a tag is selected.
+
+Pull requests run **PR CI**: Python 3.10/3.14 source tests, a package build check,
+pzpr-trace state checks and the generated puzzle table check (four jobs).
+Merging to `main` does not trigger another build. Full platform builds run only
+on version tags or a manual **Build wheels and publish** run.
 
 ## One-time setup
 
@@ -22,21 +28,29 @@ sdist but never publish.
    ```
 3. Run `python -m pytest -q` with Node 24+ and a built custom pzprjs
    (`PUZZLEKIT_PZPRJS`), so the state checks are not skipped.
-4. Open a pull request to `main`. Wait for **PR CI** and for the wheel matrix
-   in **Build wheels and publish**. It builds one `abi3` wheel per platform
-   (four in total) on Python 3.10, runs the tests in the build environment,
-   then installs each wheel on Python 3.14 and runs them again.
+4. Open a pull request to `main`, wait for **PR CI**, then merge it. For changes
+   to native dependencies or packaging, manually run **Build wheels and publish**
+   on the development branch to check all platforms before merging.
 
 ## Publish
 
 ```sh
+git switch main
+git pull --ff-only origin main
 git tag v0.4.1
 git push origin v0.4.1
 ```
 
-The workflow refuses to publish when the tag differs from the version in
-`pyproject.toml`. After the wheels, sdist and tests pass, `twine check` runs
-and the files are uploaded to PyPI.
+The workflow checks the tag version and its ancestry on `main` before building.
+Each of the four platform jobs builds an `abi3` wheel on Python 3.10 and tests
+it, then installs and tests that wheel on Python 3.14 using the same runner.
+macOS therefore needs one runner allocation rather than separate build and test
+allocations. Only tested wheels are uploaded as artifacts.
+
+A tag run has seven jobs: the release check, four platform builds and tests,
+the sdist build, and publication. A manual run executes the first six and skips
+publication. After all builds and tests pass, `twine check` validates the
+artifacts and those same files are uploaded to PyPI.
 
 PyPI never accepts the same version twice; a failed or wrong release needs a
 new version number.
