@@ -7,10 +7,6 @@ on:
         required: false
         default: "3.12"
         type: string
-      upload_artifact:
-        required: false
-        default: false
-        type: boolean
       build_package:
         required: false
         default: true
@@ -38,9 +34,3 @@ jobs:
         run: |
           python -m pip install twine
           python -m twine check --strict dist/*
-      - name: Store distribution artifacts
-        if: ${{ inputs.upload_artifact }}
-        uses: actions/upload-artifact@v4
-        with:
-          name: python-package-distributions
-          path: dist/

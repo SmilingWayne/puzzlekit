@@ -1,4 +1,4 @@
-"""Fire Walk adapter."""
-from puzzlekit._adapters.walks import WalkAdapter
+"""firewalk adapter."""
+from puzzlekit._adapters.adapter import Adapter
 
-ADAPTER = WalkAdapter('firewalk', ('firewalk',), 'firewalk')
+ADAPTER = Adapter('firewalk', ('firewalk',))

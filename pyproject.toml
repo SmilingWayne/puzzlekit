@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "puzzlekit"
-version = "0.4.0"
+version = "0.4.1"
 description = "Solve logic puzzles from URLs with the cspuz Rust backend."
 readme = "README.md"
 requires-python = ">=3.10"
@@ -13,7 +13,6 @@ license = "MIT AND LicenseRef-cspuz-bundled"
 license-files = ["LICENSE", "LICENSE-cspuz"]
 keywords = ["puzzle", "solver", "logic", "cspuz", "puzzlink", "pzpr", "pzpr-trace"]
 classifiers = [
-    "Development Status :: 3 - Alpha",
     "Intended Audience :: Developers",
     "Intended Audience :: Science/Research",
     "Programming Language :: Python :: 3",
@@ -51,18 +50,14 @@ py-limited-api = "cp310"
 [tool.cibuildwheel]
 archs = ["auto64"]
 # One abi3 wheel per platform: built on the oldest supported Python and
-# tested on the others by the "Test wheels" job in publish.yml.
+# tested on Python 3.14 in the same platform job in publish.yml.
 build = "cp310-*"
 skip = "*-musllinux_*"
 test-requires = ["pytest"]
 test-command = "python -m pytest -c {project}/tests/native-pytest.ini --import-mode=importlib {project}/tests -q"
 
-# cibuildwheel defaults Intel macOS to 10.9, but Rust's x86_64-apple-darwin
-# target needs at least 10.12 and delocate rejects the mismatch. Apple silicon
-# keeps the default (11.0, which is also Rust's minimum there).
-[[tool.cibuildwheel.overrides]]
-select = "*-macosx_x86_64"
-environment = { MACOSX_DEPLOYMENT_TARGET = "10.15" }
+[tool.cibuildwheel.macos]
+archs = ["arm64"]
 
 [project.urls]
 Homepage = "https://github.com/SmilingWayne/puzzlekit"

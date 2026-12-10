@@ -1,4 +1,4 @@
-"""Star Battle adapter."""
-from puzzlekit._adapters.number_regions import NumberRegionAdapter
+"""starbattle adapter."""
+from puzzlekit._adapters.adapter import Adapter
 
-ADAPTER = NumberRegionAdapter('starbattle', ('starbattle',), 'number_regions')
+ADAPTER = Adapter('starbattle', ('starbattle',))

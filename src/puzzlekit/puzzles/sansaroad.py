@@ -1,4 +1,4 @@
-"""Sansa Road adapter."""
-from puzzlekit.puzzles.tetrochaink import TetrochainKAdapter
+"""sansaroad adapter."""
+from puzzlekit._adapters.adapter import Adapter
 
-ADAPTER = TetrochainKAdapter('sansaroad', ('sansaroad',), 'sansaroad')
+ADAPTER = Adapter('sansaroad', ('sansaroad',))

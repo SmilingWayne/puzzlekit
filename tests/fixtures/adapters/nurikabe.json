@@ -17,6 +17,11 @@
     "fileio": "pzprv3\nnurikabe\n2\n2\n2 . \n. # \n"
   },
   {
+    "path": "nurikabe/2/2/.i",
+    "status": "multiple",
+    "fileio": "pzprv3\nnurikabe\n2\n2\n- . \n. . \n"
+  },
+  {
     "path": "nurikabe/2/2/1111",
     "status": "no_solution"
   }

@@ -1,4 +1,4 @@
-"""The Longest adapter."""
+"""longest adapter."""
 from puzzlekit._adapters.adapter import Adapter
 
-ADAPTER = Adapter('longest', ('longest',), 'longest')
+ADAPTER = Adapter('longest', ('longest',))

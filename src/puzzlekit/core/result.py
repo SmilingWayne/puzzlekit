@@ -29,7 +29,7 @@ class PuzzleResult:
             raise ValueError('cannot export an answer when its existence is unknown or false')
         if self._adapter is None:
             raise ValueError('pzpr output is not supported for this puzzle')
-        return self._adapter.fileio(self._puzzle, self.board, self.status)
+        return self._adapter.fileio(self._puzzle, self.board)
 
     def to_state(self) -> str:
         """Return a compressed pzpr-trace FileIO state."""

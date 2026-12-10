@@ -1,6 +1,7 @@
 // Verify puzzle identity and FileIO round trips with the custom pzprjs importer.
 const fs = require('fs');
 const root = process.argv[2];
+global.ui = {};
 const pzpr = require(root + '/dist/js/pzpr.js');
 const state = require(root + '/src-ui/state.js');
 

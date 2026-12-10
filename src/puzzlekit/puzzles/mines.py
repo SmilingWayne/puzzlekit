@@ -1,4 +1,4 @@
 """mines adapter."""
 from puzzlekit._adapters.adapter import Adapter
 
-ADAPTER = Adapter('mines', ('mines',), 'shading')
+ADAPTER = Adapter('mines', ('mines',))

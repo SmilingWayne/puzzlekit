@@ -1,4 +1,4 @@
-"""Yajilin adapter."""
+"""yajilin adapter."""
 from puzzlekit._adapters.adapter import Adapter
 
-ADAPTER = Adapter('yajilin', ('yajilin', 'yajirin'), 'yajilin')
+ADAPTER = Adapter('yajilin', ('yajilin', 'yajirin'))

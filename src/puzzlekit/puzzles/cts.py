@@ -1,4 +1,4 @@
 """Cross the Streams adapter."""
 from puzzlekit._adapters.adapter import Adapter
 
-ADAPTER = Adapter('cts', ('cts',), 'cts')
+ADAPTER = Adapter('cts', ('cts',))

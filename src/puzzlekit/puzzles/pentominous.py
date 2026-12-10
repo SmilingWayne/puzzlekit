@@ -1,4 +1,4 @@
 """pentominous adapter."""
-from puzzlekit._adapters.polyominous import PolyominousAdapter
+from puzzlekit._adapters.adapter import Adapter
 
-ADAPTER = PolyominousAdapter('pentominous', ('pentominous',), 'pentominous')
+ADAPTER = Adapter('pentominous', ('pentominous',))

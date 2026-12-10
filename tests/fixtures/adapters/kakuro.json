@@ -12,7 +12,6 @@
   },
   {
     "path": "kakuro/2/2/n0000",
-    "status": "multiple",
-    "fileio": "pzprv3\nkakuro\n2\n2\n0 0 0 \n0 . . \n0 . . \n. . \n. . \n"
+    "status": "no_solution"
   }
 ]

@@ -4,10 +4,16 @@ Build a Python library that solves puzzle URLs with the pinned Rust cspuz
 backend and exports verified answers as native pzpr FileIO and pzpr-trace
 state.
 
+- v0.4.1 moves question-board ownership to pinned Rust pzprst. Follow
+  [the architecture contract](docs/V041_PZPRST_MIGRATION.md). All pzpr inputs use
+  Rust before solving, without per-puzzle Python
+  prechecks or solver capability gates. All registered exporters retain an
+  opaque Rust `PzprBoard`; Python only translates cspuz answer facts. Do not
+  add Python question codecs, rebuild `Puzzle` objects or handwrite FileIO.
 - Keep the public API centered on puzzle URLs and `PuzzleResult`. Preserve the
   cspuz board and keep dataset-text conversion outside the solver.
 - Register each verified puzzle in `src/puzzlekit/registry.py`. Share
-  codecs where rules and encodings agree. Upstream dispatch alone establishes
+  answer mappings where rendering conventions agree. Upstream dispatch establishes
   board support. FileIO support requires verification against custom pzprjs.
 - Preserve clues, rules and unknown marks across formats. Add only cases that
   exercise distinct behavior in `tests/fixtures/adapters/<puzzle_name>.json`.

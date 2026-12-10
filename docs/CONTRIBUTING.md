@@ -7,16 +7,24 @@ python -m pip install -e '.[dev]'
 python -m pytest -q
 ```
 
+Question boards belong to Rust; Python translates answer facts. See the
+[v0.4.1 architecture contract](V041_PZPRST_MIGRATION.md).
+
+When building a wheel on Apple silicon with a universal2 Python, set
+`_PYTHON_HOST_PLATFORM=macosx-11.0-arm64` so the ARM64 extension is correctly labeled.
+
 ## Add a puzzle
 
 1. Check the puzzle's rules and URL tokens against the cspuz revision in
    `rust/Cargo.lock` and the custom pzprjs variety. Compare the rules,
    accepted clue ranges and native FileIO before choosing aliases.
-2. Add a puzzle entry in `src/puzzlekit/puzzles/` and register it in
-   `src/puzzlekit/registry.py`. Reuse the codecs and FileIO logic in
-   `src/puzzlekit/_adapters/` where behavior matches. Map cspuz answer
-   items to pzpr marks for the specific puzzle.
-3. Add a fixture file at `tests/fixtures/adapters/<puzzle_name>.json` and
+2. Ensure the pinned pzprst and cspuz revisions support the puzzle. Add missing
+   parsing or solver support upstream, then update the pin and lockfile here.
+3. Add a puzzle entry in `src/puzzlekit/puzzles/` and register it in
+   `src/puzzlekit/registry.py`. Map cspuz answer items to pzpr marks in
+   `src/puzzlekit/_adapters/native.py`, reusing existing mappings where possible.
+   Keep question-dependent marks in Rust and serialization in pzprst.
+4. Add a fixture file at `tests/fixtures/adapters/<puzzle_name>.json` and
    record verified coverage in [adapter compatibility](ADAPTERS.md).
 
 ## Verify the adapter

@@ -1,4 +1,4 @@
 """aquapelago adapter."""
 from puzzlekit._adapters.adapter import Adapter
 
-ADAPTER = Adapter('aquapelago', ('aquapelago',), 'shading')
+ADAPTER = Adapter('aquapelago', ('aquapelago',))
